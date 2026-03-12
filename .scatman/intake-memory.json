@@ -1,0 +1,24 @@
+{
+  "kind": "scatman.intake-memory",
+  "version": 1,
+  "repoFullName": "scatman-ai/fastify-cli",
+  "updatedAt": "2026-03-12T00:01:22.642Z",
+  "repo": {
+    "provider": "github",
+    "repoId": "1179345685",
+    "defaultBranch": "main",
+    "initializedBy": "repo-onboarding"
+  },
+  "memory": {
+    "repoFullName": "scatman-ai/fastify-cli",
+    "lastBranch": "main",
+    "preferredFastTrackType": null,
+    "recentRunCount": 0,
+    "successfulRunCount": 0,
+    "recentEstimateCount": 0,
+    "lastRunId": null,
+    "lastRunFinishedAt": null,
+    "updatedAt": "2026-03-12T00:01:22.642Z",
+    "sessions": []
+  }
+}
