@@ -16,7 +16,7 @@ const DEFAULT_ARGUMENTS = {
   options: false,
   pluginTimeout: 10 * 1000, // everything should load in 10 seconds
   closeGraceDelay: 500,
-  lang: 'js',
+  lang: 'js', // default is JavaScript, can also specify TypeScript
   standardlint: false,
   commonPrefix: false
 }
