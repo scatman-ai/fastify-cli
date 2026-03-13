@@ -12,6 +12,32 @@ Generate, write, and run an application with one single command!
 npm install fastify-cli --global
 ```
 
+## Quickstart
+
+To quickly get started with `fastify-cli`, follow these steps:
+
+1. Install globally:
+   ```bash
+   npm install fastify-cli --global
+   ```
+
+2. Generate a new Fastify project:
+   ```bash
+   fastify generate my-fastify-project
+   ```
+
+3. Navigate into your project directory:
+   ```bash
+   cd my-fastify-project
+   ```
+
+4. Start the server:
+   ```bash
+   fastify start
+   ```
+
+Your Fastify server should now be running!
+
 ## Usage
 
 `fastify-cli` offers a single command line interface for your Fastify
@@ -77,7 +103,31 @@ module.exports = async function (fastify, options) {
 }
 ```
 
-For a list of available flags for `fastify start` see the help: `fastify help start`.
+### CLI Flags
+
+Here are some common CLI flags you can use with `fastify start`:
+
+- `--port`, `-p`: Specify the port to listen on (default: 3000).
+  ```bash
+  fastify start plugin.js --port 8080
+  ```
+
+- `--address`, `-a`: Specify the address to listen on.
+  ```bash
+  fastify start plugin.js --address 127.0.0.1
+  ```
+
+- `--log-level`, `-l`: Set the log level (default: fatal).
+  ```bash
+  fastify start plugin.js --log-level info
+  ```
+
+- `--watch`, `-w`: Enable watch mode to reload on changes.
+  ```bash
+  fastify start plugin.js --watch
+  ```
+
+For a full list of available flags, see the help: `fastify help start`.
 
 If you want to use custom options for the server creation, just export an options object with your route and run the cli command with the `--options` flag.
 These options also get passed to your plugin via the `options` argument.
@@ -133,6 +183,30 @@ $ fastify start plugin.js -- --one
 ```
 
 Modules in EcmaScript Module format can be used on Node.js >= 14 or >= 12.17.0 but < 13.0.0'
+
+## Troubleshooting FAQ
+
+**Q: Why is my Fastify server not starting?**
+
+A: Ensure that your plugin file exports a valid Fastify plugin function. Check for syntax errors and ensure all required dependencies are installed.
+
+**Q: How can I debug my Fastify application?**
+
+A: Use the `--debug` flag to start your application in debug mode:
+   ```bash
+   fastify start plugin.js --debug
+   ```
+
+**Q: How do I handle CORS in my Fastify application?**
+
+A: Use the `@fastify/cors` plugin to enable CORS support:
+   ```bash
+   npm install @fastify/cors
+   ```
+   Then register it in your plugin:
+   ```js
+   fastify.register(require('@fastify/cors'), { /* options */ })
+   ```
 ```js
 // plugin.js
 export default async function plugin (fastify, options) {
