@@ -12,6 +12,34 @@ Generate, write, and run an application with one single command!
 npm install fastify-cli --global
 ```
 
+## Quick Start
+
+Get started with Fastify in seconds:
+
+```bash
+# Generate a new Fastify project
+fastify generate my-app
+cd my-app
+npm install
+
+# Start development server
+npm run dev
+```
+
+Or run a simple plugin directly:
+
+```bash
+# Create a simple plugin
+echo "module.exports = async (fastify) => {
+  fastify.get('/', async () => ({ hello: 'world' }))
+}" > app.js
+
+# Start the server
+fastify start app.js
+```
+
+Your server will be running at http://localhost:3000
+
 ## Usage
 
 `fastify-cli` offers a single command line interface for your Fastify
@@ -146,8 +174,89 @@ This works with a `.js` extension if you are using Node.js >= 14 and the nearest
 ([more info here](https://nodejs.medium.com/announcing-core-node-js-support-for-ecmascript-modules-c5d6dc29b663)).
 If your `package.json` does not have `"type": "module"`, use `.mjs` for the extension (`plugin.mjs` in the above example).
 
-#### Options
+#### CLI Flags and Examples
+
 You can pass the following options via CLI arguments. You can also use `--config` or `-c` flag to pass a configuration file that exports all the properties listed below in camelCase convention. In case of collision (i.e., An argument existing in both the configuration file and as a command-line argument, the command-line argument is given the priority). Every option has a corresponding environment variable:
+
+**Basic Server Configuration:**
+
+```bash
+# Start on custom port and address
+fastify start app.js --port 8080 --address 0.0.0.0
+
+# Use a configuration file
+fastify start app.js --config config.json
+
+# Listen on Unix socket
+fastify start app.js --socket /tmp/fastify.sock
+```
+
+**Development and Debugging:**
+
+```bash
+# Pretty logging for development
+fastify start app.js --pretty-logs
+
+# Watch for file changes and auto-reload
+fastify start app.js --watch
+
+# Watch specific directories only
+fastify start app.js --watch --follow-watch='src/ lib/'
+
+# Ignore specific files/directories
+fastify start app.js --watch --ignore-watch='logs/ *.tmp'
+
+# Start with Node.js debugger
+fastify start app.js --debug --debug-port 9229
+
+# Verbose watch logging
+fastify start app.js --watch --verbose-watch
+```
+
+**Module Loading:**
+
+```bash
+# Preload CommonJS modules
+fastify start app.js --require './setup.js'
+
+# Preload ES modules (Node 14+)
+fastify start app.js --import './setup.mjs'
+
+# Use custom logging module
+fastify start app.js --logging-module './custom-logger.js'
+```
+
+**Advanced Configuration:**
+
+```bash
+# Set custom prefix for all routes
+fastify start app.js --prefix '/api/v1'
+
+# Configure request body limit (in bytes)
+fastify start app.js --body-limit 2097152
+
+# Set plugin timeout (in milliseconds)
+fastify start app.js --plugin-timeout 15000
+
+# Configure graceful shutdown delay
+fastify start app.js --close-grace-delay 1000
+
+# Trust proxy settings
+fastify start app.js --trust-proxy-enabled
+fastify start app.js --trust-proxy-ips '127.0.0.1,10.0.0.1'
+fastify start app.js --trust-proxy-hop 2
+
+# Pass custom options to your plugin
+fastify start app.js --options -- --custom-flag value
+```
+
+**Environment Variables:**
+
+```bash
+# Use environment variables instead of flags
+PORT=8080 FASTIFY_ADDRESS=0.0.0.0 fastify start app.js
+FASTIFY_WATCH=true FASTIFY_PRETTY_LOGS=true fastify start app.js
+```
 
 | Description                                                                                                                             | Short command | Full command       | Environment variable     |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------ | ------------------------ |
@@ -406,6 +515,112 @@ test('test my application with logging enabled', async t => {
 
 
 
+
+## Troubleshooting FAQ
+
+### Common Issues
+
+**Q: My server isn't accessible from outside Docker/containers**
+
+A: Use `--address 0.0.0.0` or set `FASTIFY_ADDRESS=0.0.0.0`. Fastify-cli auto-detects Docker and Kubernetes, but other containerization tools like Podman require explicit configuration.
+
+```bash
+fastify start app.js --address 0.0.0.0 --port 3000
+```
+
+**Q: Watch mode isn't working with my files**
+
+A: Check if your files are in ignored directories. Use `--verbose-watch` to debug:
+
+```bash
+fastify start app.js --watch --verbose-watch
+```
+
+Customize watched files:
+```bash
+# Watch only specific directories
+fastify start app.js --watch --follow-watch='src/ routes/'
+
+# Ignore additional patterns
+fastify start app.js --watch --ignore-watch='node_modules .git *.log temp/'
+```
+
+**Q: ES modules not loading correctly**
+
+A: Ensure your package.json has `"type": "module"` for .js files, or use .mjs extension. For Node.js versions:
+- Node 14+: Full ES module support
+- Node 12.17.0-13.0.0: Limited support
+
+**Q: Plugin timeout errors**
+
+A: Increase the plugin timeout for slow-loading plugins:
+
+```bash
+fastify start app.js --plugin-timeout 30000  # 30 seconds
+```
+
+**Q: Custom options not reaching my plugin**
+
+A: Use the `--` separator for plugin-specific arguments:
+
+```bash
+fastify start app.js -- --custom-option value
+```
+
+**Q: Fastify version conflicts**
+
+A: Fastify-cli uses your project's Fastify dependency if installed, otherwise falls back to its bundled version. Check with:
+
+```bash
+npm list fastify
+```
+
+**Q: Graceful shutdown not working**
+
+A: Ensure your plugin properly handles the shutdown lifecycle. Adjust grace delay if needed:
+
+```bash
+fastify start app.js --close-grace-delay 2000
+```
+
+**Q: TypeScript files not being recognized**
+
+A: For TypeScript support in generated projects, use:
+
+```bash
+fastify generate my-app --lang=typescript
+```
+
+For existing TypeScript files, ensure proper transpilation setup or use ts-node.
+
+### Debug Mode
+
+Enable debug mode to troubleshoot startup issues:
+
+```bash
+fastify start app.js --debug
+# Or with custom debug port
+fastify start app.js --debug --debug-port 9229
+```
+
+### Configuration File
+
+Use a configuration file to manage complex setups:
+
+```json
+{
+  "port": 8080,
+  "address": "0.0.0.0",
+  "watch": true,
+  "prettyLogs": true,
+  "ignoreWatch": "logs/ *.tmp",
+  "followWatch": "src/ routes/"
+}
+```
+
+```bash
+fastify start app.js --config config.json
+```
 
 ## Contributing
 If you feel you can help in any way, be it with examples, extra testing, or new features please open a pull request or open an issue.
